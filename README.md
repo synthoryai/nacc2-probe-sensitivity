@@ -12,17 +12,30 @@
 
 **Conclusions.** This is a within-series sensitivity finding from a planned check in a screen of 108 selected gene–tissue conflicts. The related series limits generalization. No conclusion about absolute transcript abundance or isoform switching follows from mapping alone.
 
+## Measurement checks
+
+All 179 tumors were labeled Cy5 and all adjacent samples Cy3. The original data cannot separate a probe-specific dye effect from tissue. The platform index yielded no further esophageal dye-swap series. We asked whether the negative direction of the four-probe summary recurred with gene-level RNA sequencing. The [analysis plan](RNA_PLAN.md), [paired roster](rna-roster.tsv) and [numerical report](docs/orthogonal.json) document this separate comparison.
+
+| Paired ESCC series | Higher in tumor | Median log₂ difference | Simultaneous interval |
+|---|---:|---:|---:|
+| [GSE130078](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE130078) · CPM | 20/23 | +0.676 | +0.413 to +1.279 |
+| [GSE149609](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149609) · TPM | 6/10 | +0.136 | −1.321 to +0.961 |
+| [GSE213565](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213565) · FPKM | 5/10 | −0.096 | −1.274 to +1.124 |
+
+Each donor contributes tumor minus paired non-tumor log₂(abundance + 1). The intervals use exact binomial order statistics with at least 95% simultaneous coverage. In GSE130078 the direction disagreed with the alternative probes and agreed with 31569. The smaller studies were inconclusive. This comparison cannot identify the source of the array discrepancy or determine which probe is accurate.
+
 ## Verification scope
 
 The [aggregate receipt](docs/evidence.json) covers two processed GEO matrices, both patient sign tables, probe medians and counts, and sequence matches. The automated rerun reuses Synthory code. Raw array normalization, independent investigators and new biological recruitment are outside this check. A green workflow indicator describes execution only.
 
 ## Reproduce
 
-Run with Python 3.12 or later. The scripts use the standard library. A full run downloads about 390 MB from NCBI GEO and Ensembl. Each public file is checked against its SHA-256 digest.
+Run with Python 3.12 or later. The scripts use the standard library. A full run downloads about 420 MB from NCBI GEO and Ensembl. Each public file is checked against its SHA-256 digest.
 
 ```sh
 python verify_mapping.py
 python reproduce.py
+python orthogonal.py
 python build_page.py
 ```
 

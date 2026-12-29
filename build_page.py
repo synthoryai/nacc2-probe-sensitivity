@@ -78,6 +78,8 @@ footer{margin-top:50px;border-top:1px solid #ced1c5}li{margin:.5em 0}p{margin:12
 .note{font-size:14px;color:#505e54}.numbers{font-variant-numeric:tabular-nums}
 thead th{vertical-align:bottom}.abstract p{line-height:1.44}
 @media(max-width:520px){.splitlabel{font-size:13px}th:first-child{max-width:124px}.evidence{padding:12px}}
+.rnatable td:last-child{width:30%}.rnatable tr:last-child{background:transparent}.rnatable th[scope=row]{font-weight:400}
+@media(max-width:480px){.rnatable table{font-size:12px}.rnatable td,.rnatable th{padding:8px 3px}.rnatable .note{font-size:11px}}
 </style>
 </head>
 <body>
@@ -89,14 +91,14 @@ thead th{vertical-align:bottom}.abstract p{line-height:1.44}
 <section class="abstract">
 <h2>Abstract</h2>
 <p><strong>Background</strong>Microarray probes assigned to the same gene may yield different estimates of tumor-associated RNA expression.</p>
-<p><strong>Methods</strong>We analyzed tumor and adjacent normal tissue from @N@ patients with esophageal squamous cell carcinoma. We identified five probes that matched NACC2 in Ensembl release 113. For each patient, we compared the tumor-minus-normal difference for the first probe in numeric order with the median difference for the other four.</p>
+<p><strong>Methods</strong>We analyzed tumor and adjacent normal tissue from @N@ patients with esophageal squamous cell carcinoma. We identified five probes that matched NACC2 in Ensembl release 113. For each patient, we compared the tumor-minus-normal difference for the first probe in numeric order with the median difference for the other four. We checked dye assignment in both array series and examined gene-level RNA sequencing in three additional paired cohorts.</p>
 <p><strong>Results</strong>@RESULT@</p>
-<p><strong>Conclusions</strong>Probe choice changed the estimated direction in GSE53624. In the related GSE53622 series, all five median differences were negative. The direction of total NACC2 expression remains unresolved.</p>
+<p><strong>Conclusions</strong>Probe choice changed the estimated direction in GSE53624. In the related GSE53622 series, all five median differences were negative. Dye and tissue were confounded in both series. In the largest RNA-seq series, 20 of 23 tumors had higher NACC2. Neither smaller series resolved the direction.</p>
 </section>
-<div class="evidence"><b>Processed-data reproduction</b> · Two public series · @TOTAL@ pairs<br>
+<div class="evidence"><b>Array reproduction</b> · Two public series · @TOTAL@ pairs<br>
 <a href="@REPO@/actions/workflows/reproduce.yml"><img alt="Latest automated rerun status" src="@REPO@/actions/workflows/reproduce.yml/badge.svg?branch=main"></a>
-<a href="evidence.json">Numerical receipt</a><a href="verification.json">29 Dec 2026 verification</a><a href="@REPO@/actions/runs/52468145595">Passed rerun</a><a href="@REPO@/blob/main/reproduce.py">Check the code</a><br>
-The workflow checks probe mapping, sample pairing, statistics and page generation. An automated rerun uses the same data and code. Independent biological replication remains open.</div>
+<a href="evidence.json">Numerical receipt</a><a href="verification.json">Archived array verification</a><a href="@REPO@/actions/runs/52468145595">Original array rerun</a><a href="@REPO@/blob/main/reproduce.py">Check the code</a><br>
+The archived verification covers the original array analysis. The current workflow also checks the <a href="orthogonal.json">dye and RNA-seq results</a>.</div>
 <h2>When did the two summaries disagree?</h2>
 @SIGN@
 <h2>Does the reversal recur?</h2>
@@ -116,16 +118,30 @@ The workflow checks probe mapping, sample pairing, statistics and page generatio
 <tbody>@TABLE@</tbody></table>
 <h2>What the probe sequences establish</h2>
 <p>@MAPPING@</p><p>Exact matches in this cDNA reference cannot distinguish these two annotated transcripts. They also cannot establish strand-specific binding or rule out partial matches, low signal or other assay effects. Independent transcript measurements and assay controls would help separate those explanations.</p>
+<section id="dye-check">
+<h2>Could the dyes explain the discrepancy?</h2>
+<p>In <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53624">GSE53624</a> and <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53622">GSE53622</a>, the deposited labels assign Cy5 to every tumor and Cy3 to every adjacent sample across <a href="orthogonal.json">179 pairs</a>. A common dye offset would shift all probes together. A probe-specific dye effect could change the comparison between probes. These assignments prevent a separate estimate of that effect.</p>
+<p>The <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL18109">platform index</a> provided no further esophageal series with the same probes and reversed dye assignments. GSE53625 combines the original series. A technical dye swap on the same paired RNA would directly test whether the discrepancy follows the dye.</p>
+</section>
+<section id="rna-seq">
+<h2>What does RNA sequencing show?</h2>
+<p>The largest series showed higher tumor NACC2, consistent in sign with probe 31569 in GSE53624. The other two intervals include both directions. The negative four-probe summary did not generalize across these cohorts.</p>
+<div class="rnatable"><table aria-label="Paired gene-level NACC2 RNA sequencing results"><thead><tr><th scope="col">Series</th><th scope="col">Higher in tumor</th><th scope="col">Median</th><th scope="col">Interval</th></tr></thead><tbody>@RNA@</tbody></table></div>
+<p class="note">Each difference is tumor minus paired non-tumor log₂(abundance + 1). We computed CPM from assigned gene counts and used deposited TPM or FPKM elsewhere. The three distribution-free median intervals have at least 95% simultaneous coverage. Units differ across studies. We did not pool them.</p>
+<p>The <a href="@REPO@/blob/main/RNA_PLAN.md">analysis plan</a> asked whether a decrease of at least 0.50 log₂ units recurred. GSE130078 excluded that decrease. Both ten-pair studies were inconclusive. Using +0.1 in place of +1 preserved the three median signs. See the <a href="orthogonal.json">estimates and dye counts</a> and <a href="@REPO@/blob/main/rna-roster.tsv">sample roster and input hashes</a>.</p>
+<p>RNA sequencing removes the two-color labeling step while changing patients, sample composition and quantification. Gene-level agreement in one cohort cannot establish probe accuracy, isoform regulation or the contribution of dye to the original discrepancy.</p>
+</section>
 <h2>Practical research use</h2>
 <p>We identified this example in a planned sensitivity screen of 108 selected gene–tissue conflicts. The frequency of reversals in that selected set cannot estimate prevalence across genes.</p>
 <p>When a gene has several plausible probes, report their individual contrasts before interpreting a single gene-level direction. This example shows how a choice of probe can change the interpretation for the same patients.</p>
 <p>The descriptive reversal rule required a positive index median and a negative alternative median, an absolute median of at least 0.50 for both summaries and at least 70% of pairs agreeing with each direction. GSE53624 met the rule. GSE53622 did not. These comparisons cannot identify which probe best represents total NACC2 RNA.</p>
 <h2>Reproduce the analysis</h2>
-<p><a href="@REPO@/actions/workflows/reproduce.yml">Check the GitHub Actions run</a> or <a href="@REPO@/archive/refs/heads/main.zip">download the code</a>. The first run downloads about 390 MB. From the extracted directory, run the following with Python 3.12 or later.</p>
+<p><a href="@REPO@/actions/workflows/reproduce.yml">Check the GitHub Actions run</a> or <a href="@REPO@/archive/refs/heads/main.zip">download the code</a>. The first run downloads about 420 MB. From the extracted directory, run the following with Python 3.12 or later.</p>
 <pre><code>python verify_mapping.py
 python reproduce.py
+python orthogonal.py
 python build_page.py</code></pre>
-<p>The scripts verify the public inputs by checksum, recover the five probes, match tissue pairs by patient identifier and rebuild the table and plot. They use the deposited normalized values without further transformation. This reproduces the analysis of both deposited series. The original raw array normalization is outside its scope. Counts must match exactly and median differences within 10⁻¹⁰ normalized units. The receipt lists each input checksum.</p>
+<p>The scripts verify the public inputs by checksum, recover the five probes, match tissue pairs by patient identifier and rebuild the table and plot. The array analysis uses deposited normalized values without further transformation. This reproduces the analysis of both deposited series. The original raw array normalization is outside its scope. Counts must match exactly and median differences within 10⁻¹⁰ normalized units. The separate RNA-seq step verifies all 67 RNA-seq inputs and recomputes the paired changes.</p>
 <h2>Data and references</h2>
 <ul>
 <li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53624">GSE53624</a> · @SAMPLES@ tissue profiles</li>
@@ -138,6 +154,17 @@ python build_page.py</code></pre>
 <footer><span>Synthory Research</span><a href="@REPO@/blob/main/reproduce.py">Analysis code ↗</a></footer>
 </body></html>
 """
+extension=json.loads((ROOT/'output/orthogonal.json').read_text())
+series=[('GSE130078','31732666','CPM'),('GSE149609','32699215','TPM'),('GSE213565','37393256','FPKM')]
+rows2=[]
+for acc,pmid,unit in series:
+    a=extension['rna'][acc]
+    lo,hi=a['interval']
+    rows2.append(f'''<tr><th scope="row"><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={acc}">{acc}</a><br>
+    <a class="note" href="https://pubmed.ncbi.nlm.nih.gov/{pmid}/">Paper</a> · {unit}</th>
+    <td>{a['higher']}/{a['pairs']}</td><td>{pretty(a['median'])}</td><td>{pretty(lo)} to {pretty(hi)}</td></tr>''')
+(ROOT/'docs/orthogonal.json').write_bytes((ROOT/'output/orthogonal.json').read_bytes())
+page=page.replace('@RNA@',''.join(rows2))
 page = page.replace("@REPO@", REPO).replace("@FIGURE@", "\n".join(figure)).replace("@TABLE@", "\n".join(table))
 result=(f'Probe 31569 gave a median difference of {pretty(first["median"])} ({first["higher"]}/{n} higher). '
         f'The four-probe summary gave {pretty(four["median"])} ({four["lower"]}/{n} lower). '

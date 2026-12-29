@@ -8,7 +8,7 @@ permissions:
 jobs:
   reproduce:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,10 +18,12 @@ jobs:
         run: python verify_mapping.py
       - name: Check both GEO matrices, paired signs and sensitivity
         run: python reproduce.py
+      - name: Verify tissue labels and 43 paired gene-level RNA-seq contrasts
+        run: python orthogonal.py
       - name: Verify published table and figure
         run: |
           python build_page.py
-          git diff --exit-code -- docs/index.html docs/evidence.json
+          git diff --exit-code -- docs/index.html docs/evidence.json docs/orthogonal.json
           python -m unittest -v
       - name: Upload aggregate receipts
         uses: actions/upload-artifact@v4
@@ -31,3 +33,4 @@ jobs:
           path: |
             output/results.json
             output/mapping.json
+            output/orthogonal.json

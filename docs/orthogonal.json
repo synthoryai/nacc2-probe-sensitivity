@@ -1,0 +1,63 @@
+{
+  "labels": {
+    "GSE53624": {
+      "cancer_Cy3": 0,
+      "cancer_Cy5": 119,
+      "normal_Cy3": 119,
+      "normal_Cy5": 0
+    },
+    "GSE53622": {
+      "cancer_Cy3": 0,
+      "cancer_Cy5": 60,
+      "normal_Cy3": 60,
+      "normal_Cy5": 0
+    }
+  },
+  "rna": {
+    "GSE130078": {
+      "pairs": 23,
+      "lower": 3,
+      "higher": 20,
+      "ties": 0,
+      "zero_both": 0,
+      "k": 6,
+      "median": 0.676214,
+      "interval": [
+        0.412877,
+        1.279109
+      ],
+      "plus_point_one": 0.702825,
+      "margin_verdict": "weakened"
+    },
+    "GSE149609": {
+      "pairs": 10,
+      "lower": 4,
+      "higher": 6,
+      "ties": 0,
+      "zero_both": 0,
+      "k": 1,
+      "median": 0.135993,
+      "interval": [
+        -1.32072,
+        0.960916
+      ],
+      "plus_point_one": 0.169106,
+      "margin_verdict": "inconclusive"
+    },
+    "GSE213565": {
+      "pairs": 10,
+      "lower": 5,
+      "higher": 5,
+      "ties": 0,
+      "zero_both": 0,
+      "k": 1,
+      "median": -0.095862,
+      "interval": [
+        -1.273886,
+        1.124102
+      ],
+      "plus_point_one": -0.117509,
+      "margin_verdict": "inconclusive"
+    }
+  }
+}
