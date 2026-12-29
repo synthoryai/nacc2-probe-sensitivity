@@ -38,9 +38,17 @@ def download(url, path):
         temporary.unlink(missing_ok=True)
 
 
-def extract(path):
+SERIES = {
+    "GSE53624": (URL, SHA256, 119),
+    "GSE53622": (URL.replace("53624","53622"),
+                 "e8039e95682e5fd3847ac6e0952cb143574ea385809205a10416f46914e9f828", 60),
+}
+
+
+def extract(path, series="GSE53624"):
+    _, digest, n = SERIES[series]
     with path.open("rb") as handle:
-        require(hashlib.file_digest(handle, "sha256").hexdigest() == SHA256,
+        require(hashlib.file_digest(handle, "sha256").hexdigest() == digest,
                 "Public matrix differs from the pinned GEO release")
     fields = {}
     values = {}
@@ -55,7 +63,7 @@ def extract(path):
                 fields["patients"] = columns
         accession = fields["!Sample_geo_accession"]
         require(next(lines) == ["ID_REF", *accession], "GEO columns differ from their metadata")
-        require(len(accession) == len(set(accession)) == 238, "Expected 238 distinct GEO samples")
+        require(len(accession) == len(set(accession)) == 2*n, "Unexpected sample count")
         require(set(fields["!Sample_platform_id"]) == {"GPL18109"}, "Unexpected platform")
         for key, *columns in lines:
             if key == "!series_matrix_table_end":
@@ -72,23 +80,24 @@ def extract(path):
         require(match is not None and donor == f"patient id: ec{match[2]}", "Patient ID and title disagree")
         require(match[1] not in pairs[donor], "Duplicate tissue per donor")
         pairs[donor][match[1]] = i
-    require(len(pairs) == 119 and all(set(pair) == {"cancer", "normal"} for pair in pairs.values()),
-            "Expected 119 paired donors")
+    require(len(pairs) == n and all(set(pair) == {"cancer", "normal"} for pair in pairs.values()),
+            "Invalid donor pairs")
 
     paired = []
     for donor, pair in sorted(pairs.items()):
         tumor, normal = pair["cancer"], pair["normal"]
         differences = {probe: values[probe][tumor] - values[probe][normal] for probe in PROBES}
         paired.append({
+            "same_orientation": median(differences[p] for p in PROBES[1:] if p != "102172"),
             "tumor_gsm": accession[tumor], "normal_gsm": accession[normal],
             **differences, "other_four": median(differences[probe] for probe in PROBES[1:]),
         })
     return paired
 
 
-def summarise(paired):
+def summarise(paired, series="GSE53624"):
     rows = {}
-    for key in (*PROBES, "other_four"):
+    for key in (*PROBES, "other_four", "same_orientation"):
         effects = [pair[key] for pair in paired]
         rows[key] = {
             "n": len(effects), "median": median(effects),
@@ -100,41 +109,53 @@ def summarise(paired):
         first["median"] >= 0.5 and other["median"] <= -0.5
         and first["higher"] / first["n"] >= 0.7 and other["lower"] / other["n"] >= 0.7
     )
-    return {"series": "GSE53624", "platform": "GPL18109", "matrix_sha256": SHA256,
-            "comparisons": rows, "descriptive_reversal_criterion_met": reversal}
+    cross = {"higher_lower":0,"lower_higher":0,"higher_higher":0,"lower_lower":0}
+    for pair in paired:
+        a, b = pair[PROBES[0]], pair["other_four"]
+        require(a != 0 and b != 0, "A tie requires separate reporting")
+        cross[("higher" if a > 0 else "lower")+"_"+("higher" if b > 0 else "lower")] += 1
+    return {"series": series, "platform":"GPL18109", "source": SERIES[series][0],
+            "matrix_sha256": SERIES[series][1], "comparisons": rows, "paired_signs":cross,
+            "descriptive_reversal_criterion_met":reversal}
 
 
 def check(result):
-    expected = json.loads((ROOT / "expected.json").read_text(encoding="utf-8"))
-    for probe, reference in expected["comparisons"].items():
-        actual = result["comparisons"][probe]
-        for field in ("n", "higher", "lower"):
-            require(actual[field] == reference[field], f"{probe}: changed {field}")
-        require(math.isclose(actual["median"], reference["median"], rel_tol=0, abs_tol=1e-10),
-                f"{probe}: changed median")
-    require(result["descriptive_reversal_criterion_met"], "Descriptive reversal did not reproduce")
+    expected = json.loads((ROOT/"expected.json").read_text(encoding="utf8"))
+    require(set(result)==set(expected)==set(SERIES), "Series missing")
+    for series, ref in expected.items():
+        actual = result[series]
+        require(actual["series"]==series and actual["matrix_sha256"]==SERIES[series][1],"Series identity")
+        for field in ["paired_signs","descriptive_reversal_criterion_met"]:
+            require(actual[field]==ref[field],f"{series}: {field}")
+        require(set(actual["comparisons"])==set(ref["comparisons"])==set(PROBES)|{"other_four","same_orientation"}, "Probe summary missing")
+        for key, row in ref["comparisons"].items():
+            obs=actual["comparisons"][key]
+            for field in ("n","higher","lower"):
+                require(obs[field]==row[field],f"{series} {key} changed {field}")
+            require(math.isclose(obs["median"],row["median"],rel_tol=0,abs_tol=1e-10),f"{series} {key} median")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("output"))
-    parser.add_argument("--matrix", type=Path, help="Use a previously downloaded, checksum-matching matrix")
-    args = parser.parse_args()
-    args.output.mkdir(parents=True, exist_ok=True)
-    matrix = args.matrix or args.output / "GSE53624_series_matrix.txt.gz"
-    if args.matrix is None:
-        download(URL, matrix)
-    paired = extract(matrix)
-    result = summarise(paired)
-    check(result)
-    report = json.dumps(result, indent=2) + "\n"
-    (args.output / "results.json").write_text(report, encoding="utf-8")
-    with (args.output / "paired-probe-differences.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(paired[0]))
-        writer.writeheader()
-        writer.writerows(paired)
-    print(report, end="")
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output",type=Path,default=Path("output"))
+    parser.add_argument("--matrix",type=Path,help="Local GSE53624 matrix")
+    args=parser.parse_args()
+    args.output.mkdir(parents=True,exist_ok=True)
+    results={}
+    for series,(url,digest,n) in SERIES.items():
+        path=args.matrix if series=="GSE53624" and args.matrix else args.output/url.rsplit("/",1)[1]
+        if not path.exists(): download(url,path)
+        paired=extract(path,series)
+        results[series]=summarise(paired,series)
+        print(series, len(paired), "pairs verified")
+        with (args.output/(series+"-paired-probe-differences.csv")).open("w",newline="",encoding="utf8") as file:
+            writer=csv.DictWriter(file,fieldnames=list(paired[0]))
+            writer.writeheader()
+            writer.writerows(paired)
+    check(results)
+    (args.output/"results.json").write_text(json.dumps(results,indent=2)+"\n",encoding="utf8")
+    print("Two series, individual probes, sensitivity summaries and sign tables agree.")
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()

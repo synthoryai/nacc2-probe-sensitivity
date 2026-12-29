@@ -17,12 +17,13 @@ TARGET = "ENSG00000148411"
 
 def transcripts(path):
     with gzip.open(path, "rt", encoding="ascii") as source:
-        sequence, gene = [], None
+        sequence, gene, tx = [], None, None
         for line in source:
             if line.startswith(">"):
                 if gene:
-                    yield gene, "".join(sequence).upper()
+                    yield gene, tx, "".join(sequence).upper()
                 sequence = []
+                tx = line.split()[0][1:]
                 match = re.search(r" gene:(ENSG\d+)", line)
                 gene = match[1] if match else None
                 if gene == TARGET:
@@ -30,13 +31,13 @@ def transcripts(path):
             else:
                 sequence.append(line.strip())
         if gene:
-            yield gene, "".join(sequence).upper()
+            yield gene, tx, "".join(sequence).upper()
 
 
 def recover(platform, fasta):
     # First select every 60-mer in the target's transcripts, in either orientation.
     words = set()
-    for gene, seq in transcripts(fasta):
+    for gene, tx, seq in transcripts(fasta):
         if gene == TARGET:
             words.update(seq[i:i+60] for i in range(len(seq)-59))
     complement = str.maketrans("ACGT", "TGCA")
@@ -57,14 +58,24 @@ def recover(platform, fasta):
     # Exclude probes that also exactly match any other cDNA gene.
     patterns = {key: (s, s.translate(complement)[::-1]) for key, s in candidates.items()}
     ambiguous = set()
-    for gene, seq in transcripts(fasta):
-        if gene != TARGET:
+    hits = {p: {} for p in candidates}
+    for gene, tx, seq in transcripts(fasta):
+        if gene == TARGET:
+            for key, (forward, reverse) in patterns.items():
+                if forward in seq or reverse in seq:
+                    hits[key][tx] = "forward" if forward in seq else "reverse complement"
+        else:
             for key, (forward, reverse) in patterns.items():
                 if forward in seq or reverse in seq:
                     ambiguous.add(key)
     recovered = tuple(sorted(set(candidates) - ambiguous, key=int))
     require(recovered == PROBES, f"Changed set of unique probes: {recovered}")
-    return recovered
+    matches = {k: dict(sorted(hits[k].items())) for k in recovered}
+    for k, mapping in matches.items():
+        require(set(mapping) == {"ENST00000371753.5", "ENST00000277554.4"}, "Transcript coverage changed")
+        require(set(mapping.values()) == {"reverse complement" if k == "102172" else "forward"},
+                "Check probe orientation")
+    return recovered, matches
 
 
 def main():
@@ -80,9 +91,9 @@ def main():
             require(hashlib.file_digest(handle, "sha256").hexdigest() == fingerprint,
                     f"Changed public reference: {path.name}")
         paths.append(path)
-    ids = recover(*paths)
+    ids, matches = recover(*paths)
     receipt = {"gene": TARGET, "symbol": "NACC2", "ensembl_release": 113,
-               "platform": "GPL18109", "unique_probes": ids, "source_sha256": dict(files)}
+               "platform": "GPL18109", "unique_probes": ids, "transcript_matches": matches, "source_sha256": dict(files)}
     text = json.dumps(receipt, indent=2) + "\n"
     (out / "mapping.json").write_text(text, encoding="utf8")
     print(text)

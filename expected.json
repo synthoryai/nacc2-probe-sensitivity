@@ -1,10 +1,108 @@
 {
-  "comparisons": {
-    "31569": {"n": 119, "median": 0.518632, "higher": 89, "lower": 30},
-    "62267": {"n": 119, "median": -0.846601, "higher": 20, "lower": 99},
-    "68709": {"n": 119, "median": -0.769709, "higher": 25, "lower": 94},
-    "102172": {"n": 119, "median": -0.789503, "higher": 16, "lower": 103},
-    "131532": {"n": 119, "median": -0.675632, "higher": 29, "lower": 90},
-    "other_four": {"n": 119, "median": -0.810577, "higher": 22, "lower": 97}
+  "GSE53624": {
+    "comparisons": {
+      "31569": {
+        "n": 119,
+        "median": 0.518632,
+        "higher": 89,
+        "lower": 30
+      },
+      "62267": {
+        "n": 119,
+        "median": -0.846601,
+        "higher": 20,
+        "lower": 99
+      },
+      "68709": {
+        "n": 119,
+        "median": -0.769709,
+        "higher": 25,
+        "lower": 94
+      },
+      "102172": {
+        "n": 119,
+        "median": -0.789503,
+        "higher": 16,
+        "lower": 103
+      },
+      "131532": {
+        "n": 119,
+        "median": -0.675632,
+        "higher": 29,
+        "lower": 90
+      },
+      "other_four": {
+        "n": 119,
+        "median": -0.810577,
+        "higher": 22,
+        "lower": 97
+      },
+      "same_orientation": {
+        "n": 119,
+        "median": -0.694494,
+        "higher": 24,
+        "lower": 95
+      }
+    },
+    "paired_signs": {
+      "higher_lower": 70,
+      "lower_higher": 3,
+      "higher_higher": 19,
+      "lower_lower": 27
+    },
+    "descriptive_reversal_criterion_met": true
+  },
+  "GSE53622": {
+    "comparisons": {
+      "31569": {
+        "n": 60,
+        "median": -0.52593375,
+        "higher": 11,
+        "lower": 49
+      },
+      "62267": {
+        "n": 60,
+        "median": -1.1620565,
+        "higher": 5,
+        "lower": 55
+      },
+      "68709": {
+        "n": 60,
+        "median": -1.01725,
+        "higher": 7,
+        "lower": 53
+      },
+      "102172": {
+        "n": 60,
+        "median": -0.96740075,
+        "higher": 6,
+        "lower": 54
+      },
+      "131532": {
+        "n": 60,
+        "median": -0.885933,
+        "higher": 8,
+        "lower": 52
+      },
+      "other_four": {
+        "n": 60,
+        "median": -0.99337325,
+        "higher": 5,
+        "lower": 55
+      },
+      "same_orientation": {
+        "n": 60,
+        "median": -1.002492,
+        "higher": 7,
+        "lower": 53
+      }
+    },
+    "paired_signs": {
+      "higher_lower": 7,
+      "lower_higher": 1,
+      "higher_higher": 4,
+      "lower_lower": 48
+    },
+    "descriptive_reversal_criterion_met": false
   }
 }

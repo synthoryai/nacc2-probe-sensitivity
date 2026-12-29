@@ -1,0 +1,160 @@
+{
+  "absolute_median_tolerance": 1e-10,
+  "analysis": {
+    "GSE53622": {
+      "comparisons": {
+        "102172": {
+          "higher": 6,
+          "lower": 54,
+          "median": -0.9674007500000004,
+          "n": 60
+        },
+        "131532": {
+          "higher": 8,
+          "lower": 52,
+          "median": -0.8859330000000005,
+          "n": 60
+        },
+        "31569": {
+          "higher": 11,
+          "lower": 49,
+          "median": -0.5259337500000001,
+          "n": 60
+        },
+        "62267": {
+          "higher": 5,
+          "lower": 55,
+          "median": -1.1620564999999994,
+          "n": 60
+        },
+        "68709": {
+          "higher": 7,
+          "lower": 53,
+          "median": -1.0172499999999993,
+          "n": 60
+        },
+        "other_four": {
+          "higher": 5,
+          "lower": 55,
+          "median": -0.9933732500000008,
+          "n": 60
+        },
+        "same_orientation": {
+          "higher": 7,
+          "lower": 53,
+          "median": -1.0024919999999993,
+          "n": 60
+        }
+      },
+      "descriptive_reversal_criterion_met": false,
+      "matrix_sha256": "e8039e95682e5fd3847ac6e0952cb143574ea385809205a10416f46914e9f828",
+      "paired_signs": {
+        "higher_higher": 4,
+        "higher_lower": 7,
+        "lower_higher": 1,
+        "lower_lower": 48
+      },
+      "platform": "GPL18109",
+      "series": "GSE53622",
+      "source": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53622/matrix/GSE53622_series_matrix.txt.gz"
+    },
+    "GSE53624": {
+      "comparisons": {
+        "102172": {
+          "higher": 16,
+          "lower": 103,
+          "median": -0.7895029999999998,
+          "n": 119
+        },
+        "131532": {
+          "higher": 29,
+          "lower": 90,
+          "median": -0.6756320000000002,
+          "n": 119
+        },
+        "31569": {
+          "higher": 89,
+          "lower": 30,
+          "median": 0.5186320000000002,
+          "n": 119
+        },
+        "62267": {
+          "higher": 20,
+          "lower": 99,
+          "median": -0.8466009999999997,
+          "n": 119
+        },
+        "68709": {
+          "higher": 25,
+          "lower": 94,
+          "median": -0.7697090000000006,
+          "n": 119
+        },
+        "other_four": {
+          "higher": 22,
+          "lower": 97,
+          "median": -0.8105770000000003,
+          "n": 119
+        },
+        "same_orientation": {
+          "higher": 24,
+          "lower": 95,
+          "median": -0.6944940000000006,
+          "n": 119
+        }
+      },
+      "descriptive_reversal_criterion_met": true,
+      "matrix_sha256": "15e9a81f33cddd902cf19e0c55836102310a5871ddb762d8c583c905ec885896",
+      "paired_signs": {
+        "higher_higher": 19,
+        "higher_lower": 70,
+        "lower_higher": 3,
+        "lower_lower": 27
+      },
+      "platform": "GPL18109",
+      "series": "GSE53624",
+      "source": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53624/matrix/GSE53624_series_matrix.txt.gz"
+    }
+  },
+  "count_tolerance": 0,
+  "mapping": {
+    "ensembl_release": 113,
+    "gene": "ENSG00000148411",
+    "platform": "GPL18109",
+    "source_sha256": {
+      "https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/cdna/Homo_sapiens.GRCh38.cdna.all.fa.gz": "34f848e2dd9c2a4e30d6ff2c7918a3e06c51fe1716c1e955e71e0c36ce28d5ad",
+      "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL18nnn/GPL18109/soft/GPL18109_family.soft.gz": "3f52ea3a8fca8c678748218c41891dfb20ba1aa9d666dbcf1e011e2c93f5d921"
+    },
+    "symbol": "NACC2",
+    "transcript_matches": {
+      "102172": {
+        "ENST00000277554.4": "reverse complement",
+        "ENST00000371753.5": "reverse complement"
+      },
+      "131532": {
+        "ENST00000277554.4": "forward",
+        "ENST00000371753.5": "forward"
+      },
+      "31569": {
+        "ENST00000277554.4": "forward",
+        "ENST00000371753.5": "forward"
+      },
+      "62267": {
+        "ENST00000277554.4": "forward",
+        "ENST00000371753.5": "forward"
+      },
+      "68709": {
+        "ENST00000277554.4": "forward",
+        "ENST00000371753.5": "forward"
+      }
+    },
+    "unique_probes": [
+      "31569",
+      "62267",
+      "68709",
+      "102172",
+      "131532"
+    ]
+  },
+  "starting_point": "Deposited normalized GEO matrices"
+}

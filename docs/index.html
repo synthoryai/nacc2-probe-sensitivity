@@ -21,22 +21,47 @@ th,td{padding:12px 7px;border-bottom:1px solid #d4d6c9}th:first-child{text-align
 pre{background:#20382f;color:white;padding:18px;border-radius:6px;overflow-x:auto;line-height:1.7;font-size:15px}
 footer{margin-top:50px;border-top:1px solid #ced1c5}li{margin:.5em 0}p{margin:12px 0}ul{padding-left:20px}
 @media(max-width:540px){table{font-size:13px}th,td{padding:10px 4px}.abstract p{font-size:17px}figure{padding:9px}svg{font-size:19px}}
+
+.evidence{margin:22px 0;padding:16px 20px;border-left:3px solid #2d6356;background:#e7eee7;font-size:15px}
+.evidence a{display:inline-block;margin:6px 14px 0 0}.evidence img{vertical-align:middle;max-width:100%}
+.splitbar{display:flex;overflow:hidden;border-radius:3px;height:26px;margin:8px 0 15px}
+.splitbar i{background:#2d6356}.splitbar i:first-child{background:#984328}
+.splitlabel{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.note{font-size:14px;color:#505e54}.numbers{font-variant-numeric:tabular-nums}
+thead th{vertical-align:bottom}.abstract p{line-height:1.44}
+@media(max-width:520px){.splitlabel{font-size:13px}th:first-child{max-width:124px}.evidence{padding:12px}}
 </style>
 </head>
 <body>
 <header><b>Synthory</b><a href="https://github.com/synthoryai/nacc2-probe-sensitivity">View on GitHub ↗</a></header>
 <main>
-<div class="kicker">Esophageal cancer · GSE53624 · 119 paired samples</div>
+<div class="kicker">Esophageal cancer · GSE53624 · 119 patients</div>
 <h1>Probe choice reverses the NACC2 tumor–normal contrast</h1>
 <div class="tags" aria-label="Topics"><span>Cancer biology</span><span>Method improvement</span><span>Reproducibility</span><span>Practical research use</span></div>
 <section class="abstract">
 <h2>Abstract</h2>
 <p><strong>Background</strong>Microarray probes assigned to the same gene may yield different estimates of tumor-associated RNA expression.</p>
 <p><strong>Methods</strong>We analyzed tumor and adjacent normal tissue from 119 patients with esophageal squamous cell carcinoma. We identified five probes that matched NACC2 in Ensembl release 113. For each patient, we compared the tumor-minus-normal difference for the first probe in numeric order with the median difference for the other four.</p>
-<p><strong>Results</strong>Probe 31569 gave a median difference of +0.519, with higher tumor values in 89 of 119 pairs. The four-probe summary gave −0.811, with lower tumor values in 97 of 119 pairs. All four alternative probes also had negative medians individually.</p>
-<p><strong>Conclusions</strong>Probe selection reversed the estimated direction in this cohort. Determining whether different transcripts explain the discrepancy requires an independent assay.</p>
+<p><strong>Results</strong>Probe 31569 gave a median difference of +0.519 (89/119 higher). The four-probe summary gave −0.811 (97/119 lower). The two estimates had opposite signs in 73/119 patients (61.3%).</p>
+<p><strong>Conclusions</strong>Probe choice changed the estimated direction in GSE53624. In the related GSE53622 series, all five median differences were negative. The direction of total NACC2 expression remains unresolved.</p>
 </section>
-<h2>One gene, opposing directions</h2>
+<div class="evidence"><b>Processed-data reproduction</b> · Two public series · 179 pairs<br>
+<a href="https://github.com/synthoryai/nacc2-probe-sensitivity/actions/workflows/reproduce.yml"><img alt="Latest automated rerun status" src="https://github.com/synthoryai/nacc2-probe-sensitivity/actions/workflows/reproduce.yml/badge.svg?branch=main"></a>
+<a href="evidence.json">Numerical receipt</a><a href="https://github.com/synthoryai/nacc2-probe-sensitivity/blob/main/reproduce.py">Check the code</a><br>
+The workflow checks probe mapping, sample pairing, statistics and page generation. An automated rerun uses the same data and code. Independent biological replication remains open.</div>
+<h2>When did the two summaries disagree?</h2>
+<div class="splitlabel"><b>73 opposite signs</b><b>46 same sign</b></div>
+<div class="splitbar" aria-hidden="true"><i style="flex:73"></i><i style="flex:46"></i></div>
+<table><thead><tr><th>Probe 31569</th><th>Other four higher</th><th>Other four lower</th></tr></thead>
+<tbody><tr><th scope="row">Tumor higher</th><td>19</td><td><b>70</b></td></tr>
+<tr><th scope="row">Tumor lower</th><td><b>3</b></td><td>27</td></tr></tbody></table>
+<p class="note">GSE53624 · Each patient contributes once. Higher and lower refer to tumor relative to the same patient’s adjacent tissue.</p>
+<h2>Does the reversal recur?</h2>
+<table><thead><tr><th>Series</th><th>Pairs</th><th>31569</th><th>Other four</th></tr></thead>
+<tbody><tr><th scope="row">GSE53624</th><td>119</td><td>+0.519</td><td>−0.811</td></tr>
+<tr><th scope="row">GSE53622</th><td>60</td><td>−0.526</td><td>−0.993</td></tr></tbody></table>
+<p class="note">Median within-patient differences in normalized array units. These are separate series from one research program. The second series limits generalization of the reversal.</p>
+<h2>GSE53624 · The five probes</h2>
 <figure>
 <svg viewBox="0 0 650 350" role="img" aria-labelledby="ft fd" xmlns="http://www.w3.org/2000/svg">
 <title id="ft">Median tumor-minus-normal differences for five probes and the four-probe summary</title>
@@ -67,18 +92,22 @@ footer{margin-top:50px;border-top:1px solid #ced1c5}li{margin:.5em 0}p{margin:12
 <tr><th scope="row">102172</th><td>−0.790</td><td>16</td><td>103</td></tr>
 <tr><th scope="row">131532</th><td>−0.676</td><td>29</td><td>90</td></tr>
 <tr><th scope="row">Other four</th><td>−0.811</td><td>22</td><td>97</td></tr></tbody></table>
+<h2>What the probe sequences establish</h2>
+<p>All five probes matched both ENST00000277554.4 and ENST00000371753.5 in Ensembl 113 when either orientation was allowed. Probe 102172 matched as a reverse complement. In an exploratory check excluding it, the other three alternatives still gave a negative median (−0.694, 95/119 lower in GSE53624).</p><p>Exact matches in this cDNA reference cannot distinguish these two annotated transcripts. They also cannot establish strand-specific binding or rule out partial matches, low signal or other assay effects. Independent transcript measurements and assay controls would help separate those explanations.</p>
 <h2>Practical research use</h2>
+<p>We identified this example in a planned sensitivity screen of 108 selected gene–tissue conflicts. The frequency of reversals in that selected set cannot estimate prevalence across genes.</p>
 <p>When a gene has several plausible probes, report their individual contrasts before interpreting a single gene-level direction. This example shows how a choice of probe can change the interpretation for the same patients.</p>
-<p>The descriptive reversal rule required opposite median signs, an absolute median of at least 0.50 for both summaries and at least 70% of pairs agreeing with each direction. Both summaries met the rule. These comparisons cannot identify which probe best represents total NACC2 RNA.</p>
+<p>The descriptive reversal rule required a positive index median and a negative alternative median, an absolute median of at least 0.50 for both summaries and at least 70% of pairs agreeing with each direction. GSE53624 met the rule. GSE53622 did not. These comparisons cannot identify which probe best represents total NACC2 RNA.</p>
 <h2>Reproduce the analysis</h2>
-<p><a href="https://github.com/synthoryai/nacc2-probe-sensitivity/actions/workflows/reproduce.yml">Check the GitHub Actions run</a> or <a href="https://github.com/synthoryai/nacc2-probe-sensitivity/archive/refs/heads/main.zip">download the code</a>. From the extracted directory, run the following with Python 3.12 or later.</p>
+<p><a href="https://github.com/synthoryai/nacc2-probe-sensitivity/actions/workflows/reproduce.yml">Check the GitHub Actions run</a> or <a href="https://github.com/synthoryai/nacc2-probe-sensitivity/archive/refs/heads/main.zip">download the code</a>. The first run downloads about 390 MB. From the extracted directory, run the following with Python 3.12 or later.</p>
 <pre><code>python verify_mapping.py
 python reproduce.py
 python build_page.py</code></pre>
-<p>The scripts verify the public inputs by checksum, recover the five probes, match tissue pairs by patient identifier and rebuild the table and plot. They use the deposited normalized values without further transformation. This reproduces the analysis of the original cohort. Independent biological replication and reconstruction of the original array normalization are outside its scope.</p>
+<p>The scripts verify the public inputs by checksum, recover the five probes, match tissue pairs by patient identifier and rebuild the table and plot. They use the deposited normalized values without further transformation. This reproduces the analysis of both deposited series. The original raw array normalization is outside its scope. Counts must match exactly and median differences within 10⁻¹⁰ normalized units. The receipt lists each input checksum.</p>
 <h2>Data and references</h2>
 <ul>
-<li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53624">GSE53624</a> · 238 paired-tissue profiles</li>
+<li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53624">GSE53624</a> · 238 tissue profiles</li>
+<li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53622">GSE53622</a> · 120 profiles from the related series</li>
 <li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL18109">GPL18109</a> · Array probe sequences</li>
 <li><a href="https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/cdna/">Ensembl release 113</a> · Human cDNA reference</li>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/24522499/">Li et al. Gut. 2014.</a> · Original cohort publication</li>
