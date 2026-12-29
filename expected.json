@@ -1,0 +1,10 @@
+{
+  "comparisons": {
+    "31569": {"n": 119, "median": 0.518632, "higher": 89, "lower": 30},
+    "62267": {"n": 119, "median": -0.846601, "higher": 20, "lower": 99},
+    "68709": {"n": 119, "median": -0.769709, "higher": 25, "lower": 94},
+    "102172": {"n": 119, "median": -0.789503, "higher": 16, "lower": 103},
+    "131532": {"n": 119, "median": -0.675632, "higher": 29, "lower": 90},
+    "other_four": {"n": 119, "median": -0.810577, "higher": 22, "lower": 97}
+  }
+}

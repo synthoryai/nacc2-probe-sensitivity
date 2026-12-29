@@ -1,0 +1,31 @@
+name: Reproduce NACC2 comparison
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify NACC2 probe assignments against Ensembl 113
+        run: python verify_mapping.py
+      - name: Fetch pinned GEO matrix and recalculate
+        run: python reproduce.py
+      - name: Verify published table and figure
+        run: |
+          python build_page.py
+          git diff --exit-code -- docs/index.html
+      - name: Upload aggregate receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nacc2-reproduction
+          path: |
+            output/results.json
+            output/mapping.json
