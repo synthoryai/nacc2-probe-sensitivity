@@ -45,3 +45,5 @@ Run `python -m unittest -v` after building. Counts and paired cross-tabulations 
 - [GSE53624 GEO series](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE53624)
 - [GPL18109 platform annotation](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL18109)
 - [Original cohort publication](https://pubmed.ncbi.nlm.nih.gov/24522499/)
+
+The [archived verification record](docs/verification.json) identifies the code, runner and evidence digest for the [successful run on 29 December 2026 UTC](https://github.com/synthoryai/nacc2-probe-sensitivity/actions/runs/52468145595). The live badge follows subsequent changes.

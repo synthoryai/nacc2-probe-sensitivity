@@ -1,0 +1,13 @@
+{
+  "checked_commit": "50535122dea77bc0240c07d056a9bf8d27bc9e3a",
+  "code": "https://github.com/synthoryai/nacc2-probe-sensitivity/tree/50535122dea77bc0240c07d056a9bf8d27bc9e3a",
+  "run": "https://github.com/synthoryai/nacc2-probe-sensitivity/actions/runs/52468145595",
+  "completed_utc": "2026-12-29T06:58:54Z",
+  "conclusion": "success",
+  "verifier": "GitHub Actions using Synthory scripts",
+  "runner": "ubuntu-26.04 / image 20261214.36.1 / CPython 3.12.16 x64, standard library",
+  "scope": "GPL18109 mapping against Ensembl 113, GSE53624 and GSE53622 normalized matrices, paired analysis, sensitivity, generated evidence and page, tests",
+  "limits": "No raw signal normalization, independent investigator reanalysis or validation of biological mechanism.",
+  "evidence_url": "https://github.com/synthoryai/nacc2-probe-sensitivity/blob/50535122dea77bc0240c07d056a9bf8d27bc9e3a/docs/evidence.json",
+  "evidence_sha256": "cc4e08186383a61394fe7337d98b69839d9a2646fdd388eeab36decb7da35532"
+}
