@@ -6,11 +6,11 @@
 
 **Background.** Microarray features assigned to the same gene can yield different estimates of tumor-associated expression.
 
-**Methods.** We reanalyzed the deposited normalized expression matrix from 119 esophageal squamous cell carcinoma–adjacent normal tissue pairs in GSE53624. We compared paired tumor-minus-normal differences from feature 31569 with the within-patient median of four other platform features mapped to NACC2.
+**Methods.** We reanalyzed the deposited normalized expression matrix from 119 esophageal squamous cell carcinoma–adjacent normal tissue pairs in GSE53624. We also checked the 60 pairs in the related GSE53622 series. We compared paired tumor-minus-normal differences from feature 31569 with the within-patient median of four other platform features mapped to NACC2.
 
 **Results.** In GSE53624, probe 31569 had a median paired change of +0.519 and the other four probes had a combined median of −0.811. The summaries disagreed in 73/119 patients (70 higher on 31569 only, three higher on the other summary only). All five medians were negative in the related GSE53622 series. The summaries disagreed in just 8/60 patients there.
 
-**Conclusions.** This is a within-series sensitivity finding from a planned check in a screen of 108 selected gene–tissue conflicts. The related series limits generalization. No conclusion about absolute transcript abundance or isoform switching follows from mapping alone.
+**Conclusions.** This is a within-series sensitivity finding from a planned check in a screen of 108 selected gene–tissue conflicts. The related series limits generalization. In both series, every tumor used Cy5 and every adjacent sample used Cy3. Tissue and dye effects cannot be separated. No conclusion about absolute transcript abundance or isoform switching follows from mapping alone.
 
 ## Measurement checks
 
