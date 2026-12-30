@@ -77,10 +77,10 @@ def summarize(pairs):
                 interval=[round(lo,6),round(hi,6)],plus_point_one=round(statistics.median(diff(.1)),6),
                 margin_verdict=verdict)
 
-def dyes(folder):
+def dyes(folder, matrix=None):
     result={}
     for series,(url,sha,n) in SERIES.items():
-        path=folder/url.split('/')[-1]
+        path=matrix if series=='GSE53624' and matrix else folder/url.split('/')[-1]
         download(url,path)
         with path.open('rb') as f:
             require(hashlib.file_digest(f,'sha256').hexdigest()==sha, 'Array matrix changed')
@@ -98,28 +98,62 @@ def dyes(folder):
         result[series]=counts
     return result
 
-def run(folder,array_folder):
-    with (ROOT/'rna-roster.tsv').open() as f:
-        rows=list(csv.DictReader(f,delimiter='\t'))
+def validate_labels(rows):
+    seen = set()
+    for r in rows:
+        study, donor, side, sample = (r[k] for k in ("series", "donor", "tissue", "sample"))
+        require(study in SIZES and side in {"T", "N"} and donor.isdigit(), "Invalid RNA roster entry")
+        require((study, donor, side) not in seen, "Duplicate donor and tissue")
+        seen.add((study, donor, side))
+        if study == "GSE130078":
+            title = "Patient_" + donor + ("_normal" if side == "N" else "_cancer")
+            filename = sample + "_" + title + ".assigned_count.txt.gz"
+        elif study == "GSE149609":
+            title = ("normal " if side == "N" else "Tumor ") + side + donor + " RNA-Seq"
+            filename = sample + "_" + side + donor + "_GeneExp.txt.gz"
+        else:
+            title = "ESCA" + donor + side
+            filename = "GSE213565_All_exp_FPKM.txt.gz"
+        require(r["title"] == title and r["url"].endswith("/" + filename),
+                "RNA tissue title or source file mismatch")
+
+
+def roster():
+    source = ROOT / "rna-roster.tsv"
+    raw = source.read_bytes().replace(b"\r\n", b"\n")
+    require(hashlib.sha256(raw).hexdigest() ==
+            "ce40dd7e2ac1c461409a6c4c8b1aa7b3b9b7219fa0621047ce5ea35da46a3908",
+            "RNA roster changed")
+    rows = list(csv.DictReader(raw.decode().splitlines(), delimiter="\t"))
+    validate_labels(rows)
     require(len({r['sample'] for r in rows})==len(rows)==2*sum(SIZES.values()),'Duplicate or missing samples')
+    return rows
+
+
+def run(folder, array_folder, *, out=ROOT / "output", matrix=None, progress=None):
+    rows = roster()
     files(rows,folder)
     paired={k:defaultdict(dict) for k in SIZES}
-    for row in rows:
+    for index, row in enumerate(rows, 1):
         pair=paired[row['series']][row['donor']]
         require(row['tissue'] not in pair,'Duplicate tissue')
         pair[row['tissue']]=abundance(row,folder)
+        if progress:
+            progress.update(index / len(rows), f"{index}/{len(rows)} RNA samples")
     for key,groups in paired.items():
         require(len(groups)==SIZES[key] and all(set(r)=={'T','N'} for r in groups.values()),key)
-    out=ROOT/'output'
     out.mkdir(exist_ok=True)
     (out/'paired-rna.json').write_text(json.dumps(paired,indent=2))
-    record={'labels':dyes(array_folder),'rna':{key:summarize(groups) for key,groups in paired.items()}}
+    record={'labels':dyes(array_folder, matrix),'rna':{key:summarize(groups) for key,groups in paired.items()}}
     (out/'orthogonal.json').write_bytes((json.dumps(record,indent=2)+'\n').encode())
-    print(json.dumps(record['rna']))
+    return record
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--rna',type=Path,default=ROOT/'output'/'rna')
     parser.add_argument('--arrays',type=Path,default=ROOT/'output')
     args=parser.parse_args()
-    run(args.rna,args.arrays)
+    import receipt
+    record = run(args.rna, args.arrays)
+    receipt.compare(record, receipt.load(ROOT / 'docs/orthogonal.json'))
+    print(json.dumps(record['rna']))

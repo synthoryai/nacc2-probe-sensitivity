@@ -11,19 +11,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify NACC2 probe assignments against Ensembl 113
-        run: python verify_mapping.py
-      - name: Check both GEO matrices, paired signs and sensitivity
+      - name: Reproduce mapping, array comparisons, dye labels and paired RNA estimates
         run: python reproduce.py
-      - name: Verify tissue labels and 43 paired gene-level RNA-seq contrasts
-        run: python orthogonal.py
       - name: Verify published table and figure
         run: |
           python build_page.py
-          git diff --exit-code -- docs/index.html docs/evidence.json docs/orthogonal.json
+          git diff --exit-code -- docs
           python -m unittest -v
       - name: Upload aggregate receipts
         uses: actions/upload-artifact@v4
@@ -32,5 +30,9 @@ jobs:
           if-no-files-found: error
           path: |
             output/results.json
+            output/evidence.json
+            output/index.html
+            output/estimates.csv
+            output/verification.json
             output/mapping.json
             output/orthogonal.json

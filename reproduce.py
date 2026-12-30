@@ -1,6 +1,11 @@
 """Recompute the GSE53624 NACC2 probe comparison from the public GEO matrix."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import sys
+import time
+import receipt
+from progress import Progress, terminal
 import csv
 import gzip
 import hashlib
@@ -20,19 +25,28 @@ PROBES = ("31569", "62267", "68709", "102172", "131532")
 ROOT = Path(__file__).resolve().parent
 
 
+INPUTS = receipt.load(ROOT / "inputs.json")
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
 def download(url, path):
+    spec = INPUTS[url]
     if path.exists():
+        require(path.stat().st_size == spec["bytes"], "Cached file size changed")
         return
     temporary = path.with_suffix(".part")
     try:
         request = Request(url, headers={"User-Agent": "Synthory-NACC2-reproduction/1.0"})
         with urlopen(request, timeout=180) as response, temporary.open("wb") as output:
             shutil.copyfileobj(response, output)
+        with temporary.open("rb") as src:
+            require(temporary.stat().st_size == spec["bytes"], "Truncated input")
+            require(hashlib.file_digest(src, "sha256").hexdigest() == spec["sha256"],
+                    "Input checksum changed")
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -135,27 +149,123 @@ def check(result):
             require(math.isclose(obs["median"],row["median"],rel_tol=0,abs_tol=1e-10),f"{series} {key} median")
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output",type=Path,default=Path("output"))
-    parser.add_argument("--matrix",type=Path,help="Local GSE53624 matrix")
-    args=parser.parse_args()
-    args.output.mkdir(parents=True,exist_ok=True)
-    results={}
-    for series,(url,digest,n) in SERIES.items():
-        path=args.matrix if series=="GSE53624" and args.matrix else args.output/url.rsplit("/",1)[1]
-        if not path.exists(): download(url,path)
-        paired=extract(path,series)
-        results[series]=summarise(paired,series)
-        print(series, len(paired), "pairs verified")
-        with (args.output/(series+"-paired-probe-differences.csv")).open("w",newline="",encoding="utf8") as file:
-            writer=csv.DictWriter(file,fieldnames=list(paired[0]))
+STAGES = [
+    ("Preparing computing environment", "Computing environment prepared", 2),
+    ("Downloading and checking public inputs", "Input integrity verified", 40),
+    ("Recovering NACC2 probes", "Platform and transcript matches verified", 24),
+    ("Matching tissue samples and reading measurements", "Array pairs verified", 16),
+    ("Checking RNA labels and measurements", "RNA pairs and dye assignments verified", 10),
+    ("Statistical analysis", "Statistical analysis complete", 4),
+    ("Verifying published results", "Published results verified", 2),
+    ("Generating figures and report", "Figures and report generated", 2),
+]
+
+
+def retrieve(out, matrix, progress):
+    import orthogonal
+    from verify_mapping import PLATFORM, CDNA
+
+    rna = out / "rna"
+    rna.mkdir(parents=True, exist_ok=True)
+    urls = {r["url"] for r in orthogonal.roster()}
+    require(set(INPUTS) == urls | {x[0] for x in SERIES.values()} | {PLATFORM, CDNA},
+            "Manifest does not match study inputs")
+    targets = {u: (rna if u in urls else out) / u.rsplit("/", 1)[1] for u in INPUTS}
+    require(len(set(targets.values())) == len(targets), "Duplicate input paths")
+    if matrix:
+        require(matrix.is_file(), "Missing custom matrix")
+        targets[URL] = matrix
+    total = sum(spec["bytes"] for spec in INPUTS.values())
+    cached = sum(INPUTS[url]["bytes"] for url, path in targets.items() if path.exists())
+
+    def verify(url):
+        path = targets[url]
+        for attempt in range(4):
+            try:
+                download(url, path)
+                break
+            except OSError:
+                if attempt == 3:
+                    raise
+                time.sleep(2 ** attempt)
+        with path.open("rb") as f:
+            require(hashlib.file_digest(f, "sha256").hexdigest() == INPUTS[url]["sha256"],
+                    "Changed file " + path.name)
+        return INPUTS[url]["bytes"]
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = [pool.submit(verify, u) for u in targets]
+        for number, task in enumerate(as_completed(futures), 1):
+            done += task.result()
+            progress.update(done / total, f"{number}/{len(targets)} files, {done / 1e6:.1f} MB")
+    parts = []
+    if total > cached:
+        parts.append(f"{total - cached:,} bytes downloaded")
+    if cached:
+        parts.append(f"{cached:,} bytes cached")
+    progress.advance(", ".join(parts))
+    return targets
+
+
+def reproduce(progress, out, matrix):
+    import orthogonal
+    import verify_mapping
+    import build_page
+
+    out = out.resolve()
+    require(out != ROOT and out != ROOT / "docs", "Use a separate output directory")
+    out.mkdir(parents=True, exist_ok=True)
+    progress.advance()
+    targets = retrieve(out, matrix, progress)
+    mapping = verify_mapping.recover_mapping(out)
+    progress.advance(f"{len(mapping['unique_probes'])} probes")
+    paired = {}
+    for series, (url, digest, n) in SERIES.items():
+        pairs = extract(targets[url], series)
+        paired[series] = pairs
+        with (out / (series + "-paired-probe-differences.csv")).open("w", newline="", encoding="utf8") as file:
+            writer = csv.DictWriter(file, fieldnames=list(pairs[0]))
             writer.writeheader()
-            writer.writerows(paired)
+            writer.writerows(pairs)
+        progress.update(len(paired) / len(SERIES), f"{series}, {len(pairs)} pairs")
+    n_arrays = sum(map(len, paired.values()))
+    progress.advance(f"{n_arrays} patient pairs")
+    extra = orthogonal.run(out / "rna", out, out=out, matrix=matrix, progress=progress)
+    n_rna = sum(r["pairs"] for r in extra["rna"].values())
+    progress.advance(f"{n_rna} RNA pairs")
+    results = {series: summarise(rows, series) for series, rows in paired.items()}
+    progress.advance()
     check(results)
-    (args.output/"results.json").write_text(json.dumps(results,indent=2)+"\n",encoding="utf8")
-    print("Two series, individual probes, sensitivity summaries and sign tables agree.")
+    matched = build_page.verify(results, mapping, extra)
+    progress.advance(f"{matched} fields")
+    (out / "results.json").write_bytes((json.dumps(results, indent=2, allow_nan=False) + "\n").encode())
+    build_page.render(out, results, mapping, extra)
+    receipt.finish(progress, out, "Processed-data reproduction", "NCBI GEO and Ensembl 113",
+                   f"{n_arrays} array pairs and {n_rna} RNA-seq pairs", matched)
 
 
-if __name__=="__main__":
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plain", action="store_true", help="Print a log instead of a live dashboard.")
+    parser.add_argument("--output", type=Path, default=ROOT / "output")
+    parser.add_argument("--matrix", type=Path, help="Local GSE53624 matrix with the release checksum")
+    args = parser.parse_args()
+    with terminal(sys.stdout) as live:
+        progress = Progress(STAGES, live and not args.plain)
+        try:
+            progress.start()
+            if not __debug__:
+                raise RuntimeError("Run without -O to keep validation enabled")
+            reproduce(progress, args.output, args.matrix)
+        except KeyboardInterrupt:
+            progress.fail(interrupted=True)
+            raise SystemExit(130) from None
+        except Exception:
+            progress.fail()
+            raise
+
+
+if __name__ == "__main__":
     main()

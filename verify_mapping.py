@@ -78,8 +78,7 @@ def recover(platform, fasta):
     return recovered, matches
 
 
-def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("output")
+def recover_mapping(out):
     out.mkdir(parents=True, exist_ok=True)
     files = [(PLATFORM, "3f52ea3a8fca8c678748218c41891dfb20ba1aa9d666dbcf1e011e2c93f5d921"),
              (CDNA, "34f848e2dd9c2a4e30d6ff2c7918a3e06c51fe1716c1e955e71e0c36ce28d5ad")]
@@ -96,8 +95,8 @@ def main():
                "platform": "GPL18109", "unique_probes": ids, "transcript_matches": matches, "source_sha256": dict(files)}
     text = json.dumps(receipt, indent=2) + "\n"
     (out / "mapping.json").write_text(text, encoding="utf8")
-    print(text)
+    return receipt
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(recover_mapping(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("output")), indent=2))
