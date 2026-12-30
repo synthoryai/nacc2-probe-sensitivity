@@ -92,7 +92,7 @@ def recover_mapping(out):
         paths.append(path)
     ids, matches = recover(*paths)
     receipt = {"gene": TARGET, "symbol": "NACC2", "ensembl_release": 113,
-               "platform": "GPL18109", "unique_probes": ids, "transcript_matches": matches, "source_sha256": dict(files)}
+               "platform": "GPL18109", "unique_probes": list(ids), "transcript_matches": matches, "source_sha256": dict(files)}
     text = json.dumps(receipt, indent=2) + "\n"
     (out / "mapping.json").write_text(text, encoding="utf8")
     return receipt

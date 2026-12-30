@@ -60,3 +60,25 @@ class InputChecks(unittest.TestCase):
             for bar in bars:
                 self.assertGreater(float(bar.attrib["x"]), 170)
                 self.assertLess(float(bar.attrib["x"]) + float(bar.attrib["width"]), 720)
+
+    def test_mapping_roundtrip(self):
+        import hashlib
+        import json
+        from unittest.mock import patch
+        import verify_mapping
+
+        expected = receipt.load(build_page.DOC / "evidence.json")["mapping"]
+        found = (tuple(expected["unique_probes"]), expected["transcript_matches"])
+        with TemporaryDirectory() as d:
+            out = Path(d)
+            digests = []
+            for url in (verify_mapping.PLATFORM, verify_mapping.CDNA):
+                (out / url.split("/")[-1]).touch()
+                digests.append(expected["source_sha256"][url])
+            with patch.object(verify_mapping, "download"), patch.object(
+                verify_mapping, "recover", return_value=found
+            ), patch.object(hashlib, "file_digest") as fingerprint:
+                fingerprint.return_value.hexdigest.side_effect = digests
+                actual = verify_mapping.recover_mapping(out)
+            receipt.compare(actual, expected)
+            self.assertEqual(actual, json.loads((out / "mapping.json").read_text()))
